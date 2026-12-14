@@ -180,19 +180,25 @@ footer{min-height:87px;border-top:1px solid var(--line);gap:8px;justify-content:
 #stage[data-mode=outside]{background:linear-gradient(#85b4d1,#dfedf3 48%,#bacbb7)}
 #stage[data-mode=outside] #tools button[aria-pressed=true],#glaze[aria-pressed=true]{background:#e4efeb;color:#23563e}
 #glaze{order:5}
-#bench{order:3}#vents{order:4}
+#kitchenDoor{order:2}#bench{order:3}#vents{order:4}
 @media(max-width:1250px){#stage[data-mode=model] #hint{display:none}}
 @media(min-width:796px) and (max-width:930px){#stage #tools button{padding:0 7px;gap:5px;font-size:12px}}
 @media(max-width:795px),(max-height:550px){
- #stage #tools :is(#vents,#bench,#glaze) small{display:inline;font-size:11px;font-weight:600}
- #stage #tools :is(#vents,#bench,#glaze){gap:4px}
+ #stage #tools :is(#vents,#bench,#glaze,#kitchenDoor) small{display:inline;font-size:11px;font-weight:600}
+ #stage #tools :is(#vents,#bench,#glaze,#kitchenDoor){gap:4px}
 }
 @media(max-width:530px){
  #stage:not([data-mode=plan]) #tools button{flex-direction:column;justify-content:center;gap:1px;min-height:41px;padding:0 6px}
- #stage #tools :is(#vents,#bench,#glaze) small{font-size:10px}
- #stage:not([data-mode=plan]) #tools :is(#vents,#bench,#glaze){gap:1px}
+ #stage #tools :is(#vents,#bench,#glaze,#kitchenDoor) small{font-size:10px}
+ #stage:not([data-mode=plan]) #tools :is(#vents,#bench,#glaze,#kitchenDoor){gap:1px}
 }
 @media(max-width:368px){#stage:not([data-mode=plan]) #tools button{padding:0 4px;min-width:34px}}
+@media(max-width:349px){#stage[data-mode=walk] #tools button{padding:0 3px;min-width:32px}#stage[data-mode=walk] #tools{gap:0;padding:3px}}
+@media(max-width:795px),(max-height:550px){
+ #stage[data-mode=walk] #tools:has(#door[hidden]) #kitchenDoor{flex-direction:row;padding:0 9px}
+ #stage[data-mode=walk] #tools:has(#door[hidden]) #kitchenDoor small{display:none}
+ #stage[data-mode=walk] #tools:has(#door[hidden]) #kitchenDoor span{display:inline;font-size:12px}
+}
 #exteriorStyles,#offer{display:flex;align-items:center;justify-content:center;gap:9px}
 #exteriorStyles{width:100%}
 .extCaption{font-size:12px;color:#586b62;text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-right:8px}
@@ -408,6 +414,7 @@ footer{min-height:87px;border-top:1px solid var(--line);gap:8px;justify-content:
 <button id="gateR" hidden><svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m10 15-3-3 3-3"/></svg><span>Portão direito</span><small>Direito</small></button>
 <button id="glaze" hidden><svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M8 19H5c-1 0-2-1-2-2V7c0-1 1-2 2-2h3"/><path d="M16 5h3c1 0 2 1 2 2v10c0 1-1 2-2 2h-3"/><line x1="12" x2="12" y1="4" y2="20"/></svg><span>Abrir fundos</span><small>Fundos</small></button>
 <button id="vents" hidden><svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h18"/><path d="M20 7H8"/><path d="M20 11H8"/><path d="M10 19h10"/><path d="M8 15h12"/><path d="M4 3v14"/><circle cx="4" cy="19" r="2"/></svg><span>Abrir janelas</span><small>Janelas</small></button>
+<button id="kitchenDoor" hidden><svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m10 15-3-3 3-3"/></svg><span>Abrir vão</span><small>Vão</small></button>
 <button id="bench" hidden><svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><rect width="13" height="7" x="8" y="3" rx="1"/><path d="m2 9 3 3-3 3"/><rect width="13" height="7" x="8" y="14" rx="1"/></svg><span>Puxar bancos</span><small>Bancos</small></button>
 <button id="wall" title="Alternar entre paredes baixas e inteiras" aria-label="Altura das paredes"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 9v6"/><path d="M16 15v6"/><path d="M16 3v6"/><path d="M3 15h18"/><path d="M3 9h18"/><path d="M8 15v6"/><path d="M8 3v6"/></svg><span>Paredes altas</span></button>
 <button id="furniture" title="Exibir ou ocultar o mobiliário" aria-label="Móveis"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2"/><path d="M19 18v2"/></svg><span>Móveis</span></button>
@@ -475,7 +482,8 @@ footer{min-height:87px;border-top:1px solid var(--line);gap:8px;justify-content:
 <p><strong>Maquete e fachada.</strong> Arraste para girar. Use a roda do mouse ou dois dedos para aproximar. Na maquete, arraste com o botão direito para deslocar a vista. Dê dois cliques em um cômodo para entrar.</p>
 <p><strong>Planta.</strong> Ajuste a opacidade do traçado do modelo na barra e aproxime para conferir os vãos. O botão de mapa identifica os ambientes. Clique no nome de um cômodo para visitá-lo.</p>
 <p><strong>Visita.</strong> Escolha um ambiente ou toque no minimapa. Arraste para olhar ao redor e caminhe com <span class="keys">W A S D</span>, as setas do teclado ou os botões na tela. Clique em uma porta para abri-la ou fechá-la. Use <span class="keys">Esc</span> para voltar à maquete.</p>
-<p><strong>Pintura externa.</strong> Em Fachada, escolha uma paleta ou ajuste as cores de cada parte. Passe pelas oito vistas com as setas. A elevação frontal mostra a fachada sem perspectiva. Os carros ficam ocultos inicialmente para mostrar os dois portões e a porta de entrada.</p>
+<p><strong>Pintura externa.</strong> Em Fachada, escolha uma paleta ou ajuste as cores de cada parte. Use as setas para ver os dez ângulos. A opção <b>Moldura direita</b> aproxima o acabamento superior. As elevações frontal e direita mostram a casa sem perspectiva. Os carros ficam ocultos inicialmente para mostrar os dois portões e a porta de entrada.</p>
+<p><strong>Porta da cozinha.</strong> Em Visita, selecione <b>Porta da cozinha</b> para começar com as folhas fechadas. Arraste o puxador para a direita ou toque em <b>Abrir vão</b>. Os dois vidros correm juntos em trilhos tubulares e ficam sobrepostos na parede ao lado da geladeira, liberando 1,50 m de passagem. Para fechar, puxe para a esquerda.</p>
 <p><strong>Área gourmet.</strong> Use <b>Puxar bancos</b> para ver a mesa em uso e <b>Guardar bancos</b> para liberar as laterais. A porta de correr dos fundos dá acesso ao quintal. As duas janelas laterais têm peitoril a 40 cm do piso, vidro fixo embaixo e folhas deslizantes em cima.</p>
 <p><strong>Ventilação.</strong> Use <b>Abrir janelas</b> para deslizar as folhas da área gourmet e abrir os dois módulos superiores sobre a pia. A janela da cozinha tem 40 cm de altura, com duas fileiras de armários acima.</p>
 <p><strong>Interiores.</strong> Abra Todas para conhecer os 11 estilos. Use Ajustar tons para testar os acabamentos e as cores independentes dos quartos 02 e 03. A opção de fachada sugerida aplica a combinação proposta. Você pode trocar cada parte à vontade.</p>
@@ -905,7 +913,7 @@ function buildStructure(){
  hinged('Sanitário da suíte',353,175,90,-90,80);
  hinged('Área de serviço',30,538,0,90,80);
  sliding('Closet',441,393,80,'wood');
- sliding('Área gourmet',729,628,150,'glass');
+ kitchenOpening();
  sliding('Boxe da suíte',245.5,20,180,'shower');
  sliding('Boxe social',1157,117.5,150,'side');
  exteriorAssembly();
@@ -1568,14 +1576,19 @@ function gardenAndRoof(){
   rect(1307,420,1763,880,440,20,'ceiling');
   rect(1307,420,1763,880,460,180,'tankPaint');
   rect(1303,416,1767,884,640,3,'siteMetal');
-  rect(1307,880,1843,960,460,80,'rimPaint');
-  rect(1763,340,1843,880,460,80,'rimPaint');
+  // A faixa a +4,60 m contorna a frente e as duas laterais do volume superior.
+  // A fachada posterior fica livre entre os dois retornos.
+  for(const a of [[1307,340,1763,420],[1763,340,1843,960],[1307,880,1763,960]]){
+   rect(...a,460,80,'rimPaint')
+  }
   rect(1763,880,1843,960,310,150,'rimPaint');
-  rect(1763,420,1764.25,880,300,160,'tankPaint');
-  rect(1307,880,1763,881.3,300,160,'tankPaint');
-  rect(1305.8,420,1307,880,300,160,'tankPaint');
-  rect(1307,418.8,1763,420,300,160,'tankPaint');
-  rect(1761,340,1845,962,539.9,1.4,'siteMetal');
+  rect(1763,420,1764.25,880,300,340,'tankPaint');
+  rect(1307,880,1763,881.3,300,340,'tankPaint');
+  rect(1305.8,420,1307,880,300,340,'tankPaint');
+  rect(1307,418.8,1763,420,300,340,'tankPaint');
+  for(const a of [[1305,338,1761,422],[1761,338,1845,962],[1305,878,1761,962]]){
+   rect(...a,539.9,1.4,'siteMetal')
+  }
   rect(2263,-80,2293,20,-3,303,'outerPaint');rect(2263,420,2293,440,-3,303,'outerPaint');
   rect(2305,-80,2343,1030,299,1,'soffit');
   for(let j=0;j<2;j++){
@@ -1644,7 +1657,7 @@ function makeLights(){
  }
 }
 function compress(g){
- const dynamic=new Set([...cutters.map(c=>c.o),...trims.map(c=>c[0]),...doors.map(d=>d.g),...movingLeaves.map(l=>l.g),...above,...shorten.map(c=>c[0])]);
+ const dynamic=new Set([...cutters.map(c=>c.o),...trims.map(c=>c[0]),...doors.map(d=>d.g),kitchenSlider.lead,kitchenSlider.follower,...movingLeaves.map(l=>l.g),...above,...shorten.map(c=>c[0])]);
  const base=new Set([structure,roof,interior,garden,automobiles,exterior]);
  world.updateMatrixWorld(true);
  function batch(q){
@@ -1872,7 +1885,7 @@ const paintParts=[
  ['outerPaint','Paredes'],['fascia','Faixa da garagem'],['tankPaint','Volume superior'],['rimPaint','Moldura superior'],['gates','Portões e esquadrias'],['frontOak','Porta de entrada']
 ];
 const outsideAngles=[
- ['Frente',90,-1.45],['Diagonal esquerda',63,7.5],['Diagonal direita',119,7.5],['Lateral esquerda',0,14],['Lateral direita',180,14],['Fundos',-90,10],['Vista aérea',54,47],['Elevação frontal',90,0]
+ ['Frente',90,-1.45],['Diagonal esquerda',63,7.5],['Diagonal direita',119,7.5],['Lateral esquerda',0,14],['Lateral direita',180,14],['Fundos',-90,10],['Vista aérea',54,47],['Elevação frontal',90,0],['Moldura direita',140,14],['Elevação direita',180,0]
 ];
 let selectedPaint=5,extColors=paints[5][1].slice(),customPaint=false,facadeCars=false,streetAngle=0,streetDoor=false,mainBefore=true;
 const specials = {
@@ -2110,7 +2123,15 @@ function frameOutside(){
  // Calcular o campo de visão usando a projeção das extremidades da casa.
  const st=Math.sin(az),ct=Math.cos(az),se=Math.sin(elev),ce=Math.cos(elev);
  const look=new V(st*ce,se,ct*ce),up=new V(-st*se,ce,-ct*se),right=new V(ct,0,-st);
- const eyeView=cam;eyeView.aspect=aspect;const vf=16+14*(1-Math.pow(Math.abs(st),9));
+ const eyeView=cam;eyeView.aspect=aspect;
+ if(streetAngle===8){
+  pivot.set(1560,472,640);
+  const halfAngle=Math.atan(Math.max(.183,.391/aspect));
+  eyeView.fov=2*halfAngle/rad;eyeView.near=5;eyeView.far=32000;
+  eyeView.position.copy(pivot).addScaledVector(look,485+1275/zoom);
+  eyeView.up.set(0,1,0);eyeView.lookAt(pivot);return
+ }
+ const vf=16+14*(1-Math.pow(Math.abs(st),9));
  eyeView.fov=2/rad*Math.atan(Math.tan(vf*rad*.5)*Math.max(1,1.34/aspect));eyeView.near=12;eyeView.far=34000;
  const tan=Math.tan(eyeView.fov*rad*.5);
  const points3=[];
@@ -2155,10 +2176,22 @@ function syncExteriorUI(){
  if($('collections').dataset.mode!==mode){$('collections').dataset.mode=mode;closePanels();refreshCollection();requestAnimationFrame(()=>focusSelection(false))}
  $('gateL').hidden=$('gateR').hidden=$('access').hidden=!out;
  $('furniture').hidden=$('door').hidden=out;
- $('glaze').hidden=mode==='plan'||inRoom&&!nearPatio();
- $('bench').hidden=!showDecor||out||mode==='plan'||inRoom&&!nearPatio();
- $('vents').hidden=mode==='plan'||inRoom&&!nearPatio()&&identify(px,pz,false)!==1;
- $('hint').hidden=out||inRoom&&nearPatio();
+ const roomId=inRoom?identify(px,pz,false):-1,detail=inRoom&&doorDetail;
+ $('glaze').hidden=mode==='plan'||inRoom&&(!nearPatio()||detail);
+ $('bench').hidden=!showDecor||out||mode==='plan'||inRoom&&(!nearPatio()||detail);
+ $('vents').hidden=mode==='plan'||inRoom&&(detail||!nearPatio()&&roomId!==1);
+ $('kitchenDoor').hidden=!inRoom||(!detail&&roomId!==1&&roomId!==2);
+ const opened=!!kitchenSlider.target;
+ pressed('kitchenDoor',opened);
+ $('kitchenDoor').querySelector('span').textContent=opened?'Fechar vão':'Abrir vão';
+ $('kitchenDoor').title=opened?'Fechar a porta da cozinha':'Abrir a porta da cozinha';
+ $('kitchenDoor').setAttribute('aria-label',$('kitchenDoor').title);
+ if(detail){
+  $('door').hidden=true;
+  $('roomLabel').textContent='Porta da cozinha';picker.value='cozinha-gourmet';
+  $('hint').querySelector('span').textContent=opened?'Puxe para a esquerda ou toque no vidro para fechar':'Arraste o puxador para a direita ou toque no vidro para abrir';
+ }
+ $('hint').hidden=out||inRoom&&nearPatio()&&!detail;
  $('outsideHint').hidden=!out;
  $('viewer').classList.toggle('street',out);
  if(!out)$('paintEdit').hidden=true;
@@ -2199,6 +2232,7 @@ function initExterior(){
  $('access').onclick=setStreetDoor;
  $('glaze').onclick=()=>toggleSpecial('enclosure');
  $('bench').onclick=()=>toggleSpecial('seats');
+ $('kitchenDoor').onclick=toggleKitchen;
  $('vents').onclick=()=>toggleSpecial('windows');
  recolor()
 }
@@ -2745,6 +2779,144 @@ function storyRooms(){
  refreshPrints()
 }
 
+// Porta da cozinha, vista da área gourmet para a geladeira.
+// As duas folhas correm na face externa da divisória (x=719), sobre guias independentes.
+let kitchenSlider=null,doorDetail=false;
+function kitchenOpening(){
+ const a=628,b=778,parking=779.5,w=78,travel=parking-626.75;
+ const leadX=705.5,secondX=714.5,steel='aluminium',black='seal';
+ const first=p=>parking-(1-p)*travel,second=p=>parking-(1-p)*78;
+ const lo=619,hi=859.4,barY=X=>X===leadX?215.7:221.4;
+ mats.sliderGlass=basic(0xb3d5dc,{map:mats.facadeGlass.map,transparent:true,opacity:.72,depthWrite:false,side:T.DoubleSide,forceSinglePass:true});
+ // Duas barras cilíndricas paralelas e suportes de parede. Sem perfil atravessando o piso.
+ high(at(0,0,0,()=>{
+  for(const z of [622.5,855.2]){
+   B(718.5,z,211.6,1.7,6,14.5,steel,.7);
+   B(712.5,z,214.3,14.7,3.85,2.75,steel,.64);
+   B(716.3,z,220.1,6.4,3.85,2.65,steel,.64);
+   for(const y of [213,224.5])rod([717.7,y,z],[717.15,y,z],.68,'metal',12)
+  }
+  for(const X of [leadX,secondX]){
+   const y=barY(X);
+   rod([X,y,lo],[X,y,hi],1.52,black,24);
+   for(const z of [lo,hi])rod([X,y,z-.56],[X,y,z+.56],1.77,steel,24);
+   for(const z of [623,856.4])rod([X,y,z-1],[X,y,z+1],2.31,steel,20)
+  }
+ },0,'Trilho tubular duplo'));
+ clipBox(711.8,625.94,0,14.4,1.52,210,black);
+ clipBox(711.8,858.63,0,14.4,1.44,4.2,black);
+ // Os montantes e os roletes pertencem à própria folha e acompanham o vidro.
+ const g=group('Porta da cozinha');
+ function atLeaf(X,leader){
+  let panel;
+  inside(g,()=>{
+   panel=at(X,0,-90,()=>{
+    const st=3.2;
+    for(const u of [st/2,w-st/2])clipBox(u,0,.5,st,3,209.35,black);
+    for(const v of [.5,206.65])clipBox(w/2,0,v,w,3.06,3.2,black);
+    clipBox(w/2,0,3.7,w-2*st,1.04,202.95,'sliderGlass');
+    for(const u of [10,w-10])high(at(u,0,0,()=>{
+     const y=barY(X)+3.9;
+     B(0,1.65,203.1,4.25,2.36,6.1,steel,.52);
+     B(0,2.56,205.1,3.64,1.34,y-204.1,black,.48);
+     rod([0,y,-1.45],[0,y,1.45],2.44,steel,24);
+     rod([0,y,1.3],[0,y,3.4],2.55,black,24);
+     rod([0,y,3.38],[0,y,3.74],1.01,'metal',16);
+     for(const v of [205,208])rod([0,v,3.1],[0,v,3.5],.55,'metal',12);
+    },0,'Roldana'));
+    if(leader){
+     // Puxador dos dois lados no montante de bordo. A folha traseira passa sem encostar.
+     for(const s of [-1,1]){
+      for(const y of [82,130]){
+       rod([7,y,s*.5],[7,y,s*4.65],1.19,steel,16);
+       rod([7,y,s*.54],[7,y,s*1.13],2.17,black,18)
+      }
+      const bar=clipBox(7,s*4.86,77,2.38,2.24,58,black);
+      bar.userData.grip=true;
+      clipBox(7,s*5.97,78,.76,.18,56,'metal')
+     }
+    }
+   },0,leader?'Folha com puxador':'Folha conduzida')
+  });
+  return panel
+ }
+ const lead=atLeaf(leadX,true),follower=atLeaf(secondX,false);
+ const span=(x,z)=>[x,z,x,z+w];
+ kitchenSlider=addDoor({name:'Porta da cozinha',g,x:729,z:a,width:b-a,h:210,slider:true,
+  lead,follower,travel,leadX,first,second,parking,
+  step(p){lead.position.z=first(p);follower.position.z=second(p)},
+  segments(p){return [span(leadX,first(p)),span(secondX,second(p))]},
+  segment(p){return [leadX,first(p),secondX,second(p)+w]}
+ })
+}
+function obstructedByDoor(d,x,z,r){
+ if(!d.segments)return distanceSeg(x,z,d.segment(d.p))<r;
+ return d.segments(d.p).some(seg=>distanceSeg(x,z,seg)<r)
+}
+function approachesVisitor(d,p){
+ const nearer=(from,to)=>{const dst=distanceSeg(px,pz,to);return dst<16.35&&dst+.0001<distanceSeg(px,pz,from)};
+ if(!d.segments)return nearer(d.segment(d.p),d.segment(p));
+ const before=d.segments(d.p);
+ return d.segments(p).some((s,i)=>nearer(before[i],s))
+}
+function slideKitchen(t){
+ if(!kitchenSlider)return;
+ const d=kitchenSlider;d.target=Number(t);
+ doorOpen=doors.every(item=>item.target===1);ui()
+}
+function toggleKitchen(){
+ const d=kitchenSlider;slideKitchen(1-d.target);
+ msg(d.target?'Recolhendo as duas folhas à direita':'Fechando a porta da cozinha',950)
+}
+function visitKitchenDoor(initial=false){
+ visit(2);doorDetail=true;
+ const small=aspect<1.12;
+ [px,pz]=freeAt(small?474:481,small?714:702);
+ heading=Math.atan2(715-px,pz-738);pitch=small?-.166:-.183;
+ zoom=small?clamp(1.23*aspect+.06,.79,1.22):1.097;
+ if(initial){const d=kitchenSlider;d.target=d.p=0;d.step(0);doorOpen=false;R.shadowMap.needsUpdate=true}
+ lastLabel=-1;ui();dirty=true
+}
+function gripPosition(e,d){
+ pointerFloor(e.clientX,e.clientY);
+ return ray.ray.intersectPlane(new T.Plane(new V(1,0,0),-d.leadX),new V())
+}
+function grabKitchen(e,q){
+ if(mode!=='walk'||changing||!q.click||Math.abs(px-712)>470)return;
+ const d=kitchenSlider,p=gripPosition(e,d);
+ if(!p||Math.abs(p.z-d.first(d.p)-7)>12||p.y<68||p.y>145)return;
+ const hit=ray.intersectObject(root,true).find(v=>visible(v.object)&&v.distance>1.6&&v.object.isMesh);
+ if(hit&&hit.point.distanceTo(p)>20&&hit.distance<p.distanceTo(cam.position)-15)return;
+ q.grab={startZ:p.z,initial:d.p,d};d.dragging=true;previousTap=null
+}
+function moveKitchen(e,q){
+ const {d,initial,startZ}=q.grab,p=gripPosition(e,d);
+ if(!p||d!==kitchenSlider)return;
+ const next=clamp(initial+(p.z-startZ)/d.travel,0,1);
+ const pieces=Math.max(1,Math.ceil(Math.abs(next-d.p)*d.travel/3));
+ const from=d.p;
+ for(let j=1;j<=pieces;j++){
+  const pos=from+(next-from)*j/pieces;
+  if(approachesVisitor(d,pos))break;
+  d.p=pos
+ }
+ d.step(d.p);dirty=true;R.shadowMap.needsUpdate=true
+}
+function releaseKitchen(q,finish=true){
+ if(!q?.grab)return;
+ const {d,initial}=q.grab;d.dragging=false;q.grab=null;
+ if(d!==kitchenSlider||!finish)return;
+ const change=d.p-initial;
+ slideKitchen(Math.abs(change)>.055?change>0:d.p>=.5)
+}
+function openDetailLink(){
+ const tag=location.hash.toLowerCase();
+ if(tag==='#porta-cozinha'){visitKitchenDoor(true);return}
+ if(tag==='#moldura-direita'||tag==='#elevacao-direita'){
+  setupView('outside');selectAngle(tag==='#moldura-direita'?8:9)
+ }
+}
+
 function ambientPass(){
  const vert='varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
  const base=[
@@ -2904,7 +3076,7 @@ function minimap(){
  let c=map.getContext('2d');c.setTransform(map.width/2263,0,0,map.height/1030,0,0);
  c.clearRect(0,0,2263,1030);c.fillStyle='#e2e6dc';c.fillRect(0,0,2263,880);c.fillRect(1753,880,510,150);
  const i=identify(px,pz,false);
- if($('glaze').hidden===nearPatio())syncExteriorUI();
+ if(!doorDetail&&$('glaze').hidden===nearPatio())syncExteriorUI();
  if(i!==lastLabel){
    $('roomLabel').textContent=i>=0?rooms[i][0]:'Área externa';picker.value=i>=0?String(i):'';lastLabel=i;syncExteriorUI()
  }
@@ -2913,7 +3085,7 @@ function minimap(){
   c.fillStyle='#b6d7bc';c.fillRect(a,b,e-a,f-b);if(i===1){c.fillStyle='#e2e6dc';c.fillRect(739,438,100,120)}
  }
  c.fillStyle='#3c5046';for(let p of wallRects)c.fillRect(...p);
- c.strokeStyle='#996747';c.lineWidth=8;for(const d of doors){let [a,b,e,f]=d.segment(d.p);c.beginPath();c.moveTo(a,b);c.lineTo(e,f);c.stroke()}
+ c.strokeStyle='#996747';c.lineWidth=8;for(const d of doors)for(let [a,b,e,f] of d.segments?d.segments(d.p):[d.segment(d.p)]){c.beginPath();c.moveTo(a,b);c.lineTo(e,f);c.stroke()}
  c.strokeStyle='#3d8090';c.lineWidth=7;
  for(const l of movingLeaves){
    if(l.key==='seats')continue;
@@ -2959,6 +3131,10 @@ function reposition(){
    cam=ortho;const s=Math.max(1364,aspect*(H<400?965:831))/zoom/2;
    cam.left=-s;cam.right=s;cam.top=s/aspect;cam.bottom=-s/aspect;
    cam.far=3480;cam.up.set(0,1,0);cam.position.set(3450,313,445);cam.lookAt(0,313,445)
+  }else if(streetAngle===9&&elev===0&&az===180*rad){
+   cam=ortho;const s=Math.max(2800,aspect*(H<400?990:938))/zoom/2;
+   cam.left=-s;cam.right=s;cam.top=s/aspect;cam.bottom=-s/aspect;
+   cam.far=5500;cam.up.set(0,1,0);cam.position.set(1131,310,-3450);cam.lookAt(1131,310,0)
   }else{cam=eye;frameOutside()}
  }else{
   cam=ortho;cam.far=14000;let s=fit/zoom/2;
@@ -2998,7 +3174,7 @@ function limited(x,z,body=14,omit=null){
   const a=x-b.x,d=z-b.z,wd=Math.abs(a*b.cs-d*b.sn)-b.w/2,dd=Math.abs(a*b.sn+d*b.cs)-b.d/2,r=b.type==='structure'?body:body*.77;
   if(wd<r&&dd<r&&Math.max(0,wd)**2+Math.max(0,dd)**2<r*r)return true
  }
- for(let d of doors){if(d!==omit&&distanceSeg(x,z,d.segment(d.p))<body+2.1)return true}
+ for(let d of doors){if(d!==omit&&obstructedByDoor(d,x,z,body+2.1))return true}
  return false
 }
 function freeAt(x,z,rmax=140){
@@ -3008,7 +3184,7 @@ function freeAt(x,z,rmax=140){
  }return [x,z]
 }
 function visit(i){
- exteriorMode('walk');entry=i;mode='walk';zoom=1;moves.clear();const r=rooms[i];lastLabel=-1;
+ doorDetail=false;exteriorMode('walk');entry=i;mode='walk';zoom=1;moves.clear();const r=rooms[i];lastLabel=-1;
  const portrait=aspect<1.12&&({1:[1140,486,1036,838,119],2:[515,809,246,715,83],7:[1106,329,840,207,100],9:[1356,327,1624,200,100]})[i];
  const [x,z,tx,tz,ty]=portrait||r.slice(4,9);
  [px,pz]=freeAt(x,z);heading=Math.atan2(tx-px,pz-tz);pitch=Math.atan2(ty-155,Math.hypot(tx-px,pz-tz));
@@ -3017,7 +3193,8 @@ function visit(i){
 function walk(delta){
  const held=(a,b)=>Number(moves.has(a)||moves.has(b));
  let f=held('KeyW','ArrowUp')-held('KeyS','ArrowDown'),r=held('KeyD','ArrowRight')-held('KeyA','ArrowLeft');
- if(!f&&!r)return;
+ if(!f&&!r||kitchenSlider.dragging)return;
+ if(doorDetail){doorDetail=false;ui()}
  let dist=delta*(moves.has('ShiftLeft')?265:151)/Math.hypot(f,r),steps=Math.max(1,Math.ceil(dist/4)),u=(Math.sin(heading)*f+Math.cos(heading)*r)*dist/steps,v=(-Math.cos(heading)*f+Math.sin(heading)*r)*dist/steps;
  for(let i=0;i<steps;i++){if(!limited(px+u,pz))px+=u;if(!limited(px,pz+v))pz+=v}
  dirty=true
@@ -3025,14 +3202,14 @@ function walk(delta){
 function loop(t){
  let dt=clamp((t-lastFrame)/1000,.001,.085);lastFrame=t;
  if(!help.open&&mode==='walk')walk(dt);animateSpecials(dt);
- for(let d of doors)if(d.p!==d.target){
-  const next=d.p+Math.sign(d.target-d.p)*Math.min(Math.abs(d.target-d.p),dt*1.87);
-  if(mode==='walk'&&distanceSeg(px,pz,d.segment(next))<16.35&&distanceSeg(px,pz,d.segment(next))<distanceSeg(px,pz,d.segment(d.p))){d.target=d.target?0:1;doorOpen=doors.every(q=>q.target===1);ui();msg('Afaste-se para mover a porta.');continue}
+ for(let d of doors)if(!d.dragging&&d.p!==d.target){
+  const next=d.p+Math.sign(d.target-d.p)*Math.min(Math.abs(d.target-d.p),dt*(d===kitchenSlider ? .97 : 1.87));
+  if(mode==='walk'&&approachesVisitor(d,next)){d.target=d.target?0:1;doorOpen=doors.every(q=>q.target===1);ui();msg('Afaste-se para mover a porta.');continue}
   d.p=Math.abs(d.target-next)<.0001?d.target:next;d.step(d.p);if(d.p===d.target)R.shadowMap.needsUpdate=true;dirty=true
  }
  if(dirty)renderNow();requestAnimationFrame(loop)
 }
-function home(){if(mode==='walk')visit(entry);else setupView(mode)}
+function home(){if(mode==='walk'&&doorDetail)visitKitchenDoor();else if(mode==='walk')visit(entry);else setupView(mode)}
 function magnify(f,x,y){
  const locked=(mode==='model'||mode==='plan')&&x!=null;
  let a;if(locked){reposition();a=pointerFloor(x,y)}
@@ -3060,7 +3237,7 @@ function tapScene(e){
  if(found&&(!hit||hit.distance>=found.distance-2)){
    let q=found.object;
    while(q&&q.userData.door==null)q=q.parent;
-   if(q){const d=doors[q.userData.door];if(mode==='outside'&&d===doors[0]){setStreetDoor();return}d.target=1-d.target;
+   if(q){const d=doors[q.userData.door];if(d===kitchenSlider){toggleKitchen();previousTap=null;return}if(mode==='outside'&&d===doors[0]){setStreetDoor();return}d.target=1-d.target;
     msg(d.name+' · '+(d.target?'Abrir':'Fechar'),1050);doorOpen=doors.every(door=>door.target>0);ui();previousTap=null;return}
  }
  if(mode!=='plan'&&mode!=='model')return;
@@ -3075,7 +3252,8 @@ canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onpointerdown=e=>{
  canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
  points.set(e.pointerId,{x:e.clientX,y:e.clientY,dx:0,pan:e.button!==0||e.shiftKey,click:!e.button});
- if(points.size>1)for(let q of points.values())q.click=false
+ if(points.size===1)grabKitchen(e,points.get(e.pointerId));
+ if(points.size>1)for(let q of points.values()){releaseKitchen(q);q.click=false}
 };
 canvas.onpointermove=e=>{
  const q=points.get(e.pointerId);if(!q)return;
@@ -3084,15 +3262,23 @@ canvas.onpointermove=e=>{
   let k=Array.from(points.values()).find(v=>v!==q),a=Math.hypot(q.x-k.x,q.y-k.y),b=Math.hypot(e.clientX-k.x,e.clientY-k.y);
   if(a>3&&b>3)magnify(b/a,(e.clientX+k.x)*.5,(e.clientY+k.y)*.5);
   if(mode==='model'||mode==='plan')pan(dx*.5,dy*.5)
- }else if(q.dx>3){
+ }else if(q.grab&&q.dx>=4){moveKitchen(e,q)
+ }else if(!q.grab&&q.dx>3){
   if(mode==='plan'||(q.pan&&mode==='model'))pan(dx,dy);
   else if(mode==='walk'){heading-=dx*.0045;pitch=clamp(pitch+dy*.0043,-1.38,1.31);dirty=true}
   else{az-=dx*.0054;elev=clamp(elev+dy*.0044,mode==='outside'?-.034:.09,1.552);if(mode==='outside')$('angleName').textContent='Ângulo livre';dirty=true}
  }
  q.x=e.clientX;q.y=e.clientY
 };
-canvas.onpointerup=e=>{let q=points.get(e.pointerId);if(q&&q.dx<4&&q.click)tapScene(e);points.delete(e.pointerId)};
-canvas.onpointercancel=canvas.onlostpointercapture=e=>points.delete(e.pointerId);
+canvas.onpointerup=e=>{
+ const q=points.get(e.pointerId);
+ if(q?.grab){
+  const tap=q.dx<4&&q.click;releaseKitchen(q,!tap);
+  if(tap)toggleKitchen()
+ }else if(q&&q.dx<4&&q.click)tapScene(e);
+ points.delete(e.pointerId)
+};
+canvas.onpointercancel=canvas.onlostpointercapture=e=>{releaseKitchen(points.get(e.pointerId));points.delete(e.pointerId)};
 canvas.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(-clamp(e.deltaY,-160,160)*.0016),e.clientX,e.clientY)},{passive:false});
 for(let b of document.querySelectorAll('button[data-mode]'))b.onclick=()=>setupView(b.dataset.mode);
 for(let b of document.querySelectorAll('[data-move]')){
@@ -3107,7 +3293,7 @@ window.addEventListener('keydown',e=>{
  if(mode==='walk'&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','ShiftLeft'].includes(e.code)){e.preventDefault();moves.add(e.code)}
  if(e.key==='+'||e.key==='=')magnify(1.2);if(e.key==='-')magnify(.85)
 });
-window.addEventListener('keyup',e=>moves.delete(e.code));window.addEventListener('blur',()=>{moves.clear();points.clear()});
+window.addEventListener('keyup',e=>moves.delete(e.code));window.addEventListener('blur',()=>{moves.clear();for(let q of points.values())releaseKitchen(q);points.clear()});
 $('reset').onclick=home;$('plus').onclick=()=>magnify(1.2);$('minus').onclick=()=>magnify(.83333);
 $('wall').onclick=()=>{cut=cut===300?112:300;cutScene();ui()};
 $('furniture').onclick=()=>{showDecor=!showDecor;cutScene();updateContact();if(mode==='walk'&&showDecor)[px,pz]=freeAt(px,pz);ui()};
@@ -3132,7 +3318,8 @@ rooms.forEach((r,i)=>{
  picker.add(new Option(r[0]+'  ·  '+r[1]+' m²',String(i)));
  const n=document.createElement('button');n.innerHTML='<span>'+r[0]+'<br><small>'+r[1]+' m²</small></span>';n.onclick=()=>visit(i);labels.push(n);$('labels').appendChild(n)
 });
-picker.onchange=()=>{if(picker.value!=='')visit(+picker.value)};
+picker.add(new Option('Porta da cozinha · Duas folhas','cozinha-gourmet'),picker.options[4]);
+picker.onchange=()=>{if(picker.value==='cozinha-gourmet')visitKitchenDoor(true);else if(picker.value!=='')visit(+picker.value)};
 map.onclick=e=>{
  const r=map.getBoundingClientRect();let x=(e.clientX-r.left-9)/(r.width-18)*2263,z=(e.clientY-r.top-9)/(r.height-18)*1030;
  visit(identify(x,z))
@@ -3145,6 +3332,10 @@ function begin(){
  c.fillStyle='#233931';for(const w of wallRects)c.fillRect(...w);
  c.lineWidth=3.4;c.strokeStyle='#975f39';
  for(let d of doors){
+  if(d.segments){
+   for(const [x,z,a,b] of d.segments(0)){c.beginPath();c.moveTo(x,z);c.lineTo(a,b);c.stroke()}
+   continue
+  }
   const [x,z,a,b]=d.segment(0);
   c.beginPath();c.moveTo(x,z);c.lineTo(a,b);c.stroke();
   if(!d.slider){
@@ -3154,7 +3345,7 @@ function begin(){
   }
  }
  c.strokeStyle='#659AA3';c.lineWidth=4;
- for(const [x,z,a,b] of [[7.5,558,7.5,865],[15,872.5,352,872.5],[367,872.5,719,872.5],[729,628,729,778],[245.5,20,245.5,200],[1157,117,1307,117]]){
+ for(const [x,z,a,b] of [[7.5,558,7.5,865],[15,872.5,352,872.5],[367,872.5,719,872.5],[245.5,20,245.5,200],[1157,117,1307,117]]){
   c.beginPath();c.moveTo(x,z);c.lineTo(a,b);c.stroke()
  }
  for(const l of movingLeaves){
@@ -3167,7 +3358,7 @@ function begin(){
   c.font='15px Segoe UI, sans-serif';c.fillText(s+' m²',x,z+21)
  }
  src.src=outline.toDataURL();
- initExterior();setupView('outside');renderNow();$('loading').hidden=true;
+ initExterior();setupView('outside');openDetailLink();window.addEventListener('hashchange',openDetailLink);renderNow();$('loading').hidden=true;
  new ResizeObserver(resize).observe(stage);requestAnimationFrame(loop)
 }
 requestAnimationFrame(begin);

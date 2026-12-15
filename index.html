@@ -3407,10 +3407,10 @@ function sinkFinish(){
  env.mapping=T.EquirectangularReflectionMapping;env.wrapS=T.RepeatWrapping;env.wrapT=T.ClampToEdgeWrapping;
  const finish=(c,r,s,m)=>material(c,{roughness:r,metalness:m,envMap:env,envMapIntensity:s});
  mats.sinkSat=finish('#ada8a8',.30,.62,.87);
- const brushed=texture(256,384,(c,w,h)=>{
+ const brushed=texture(128,512,(c,w,h)=>{
   c.fillStyle='#f5f5f5';c.fillRect(0,0,w,h);
   for(let j=0;j<h;j++){
-   const v=224+15*Math.sin(j*54.871)+9*Math.sin(j*1.594);
+   const v=224+2.3*Math.sin(j*54.871)+2.3*Math.sin(j*j*1.594);
    c.fillStyle='rgb('+[v,v,v].join(',')+')';c.fillRect(0,j,w,1)
   }
  });

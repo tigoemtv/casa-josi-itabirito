@@ -1070,6 +1070,9 @@ function windowFrame(w,sill,h,kind,t){
  clipBox(0,0,sill-2,w+2,t+4,2,'stone');
  fourLeaves(w,sill,h,t,kind==='frost');
 }
+// Vista do sofá a partir da TV, a ombreira esquerda fica em x = 1625.
+// A largura cresce em direção à cozinha. O trilho e o vão usam a mesma referência.
+const livingWindow={left:1625,width:280,sill:110,height:150};
 function buildStructure(){
  movingLeaves=[];for(const spec of allSpecials)spec.leaves=[];
  const H=(z,t,a,b,o)=>section(true,z,t,a,b,o),L=(x,t,a,b,o)=>section(false,x,t,a,b,o);
@@ -1092,7 +1095,8 @@ function buildStructure(){
  H(420,20,1743,2263);
  L(2243,20,20,420,[[120,320,60,180]]);
  L(719,20,558,860,[[628,778]]);
- H(860,20,719,1743,[[939,1139,105,40,'awning'],[1425,1625,110,150]]);
+ const {left,width,sill,height}=livingWindow;
+ H(860,20,719,1743,[[939,1139,105,40,'awning'],[left-width,left,sill,height]]);
  L(1743,20,440,1030,[[565,685,0,240],[710,760,90,150,'fixed'],[785,835,50,150,'fixed'],[880,1030,0,213,'gate']]);
  // O contorno do pé-direito alto começa acima do gesso. A passagem fica livre.
  clipBox(1316,649,280,18,422,160,'wall',true);
@@ -1645,7 +1649,7 @@ function living(){
  lounge(1672,762,222,86,1,76);
  coffee(1447,700);
  plant(1688,816,0,125);plant(1333,472,0,104);
- curtain(1525,859,180,200);
+ curtain(livingWindow.left-livingWindow.width/2,859,180,livingWindow.width);
  if(!newLook()&&style===0)high(C(1465,665,435,12,12,5,'alum'));
  if(newLook())sittingLight();
  else if(style===0)high(at(1465,665,0,()=>{
@@ -4160,6 +4164,7 @@ const detailsList={
  'torre':['Torre quente',1,1262,501,1118,820,-.111],
  'pia-gourmet':['Pia da área gourmet',2,514,644,493,589,-.723],
  'gourmet':['Fogão externo',2,510,793,571,583,-.125],
+ 'janela-sala':['Janela da sala',0,1457,507,1455,870,-.063],
  'quarto':['Janela do quarto 01',11,1983,298,2240,212,-.109],
  'closet':['Entrada do closet',4,725,440,452,397,-.073],
  'armario':['Armários do closet',5,237,456,415,343,-.09],
@@ -4173,6 +4178,7 @@ function gotoSpot(id){
  if(i!==12)showDecor=true;
  visit(i);focusKey=id;[px,pz]=freeAt(x,z);
  heading=Math.atan2(a-px,pz-b);pitch=tilt;zoom=aspect<1.1?.84:({cafe:.88,armario:.83,canto:1.01,cuba:1.47,'pia-gourmet':1.17,garagem:1.25,loucas:.87,forro:.925})[id]||1;
+ if(id==='janela-sala')zoom=aspect<.95?.9:1.145;
  if(id==='closet'){
   const d=doors.find(q=>q.name==='Closet');d.target=d.p=0;d.step(0);doorOpen=false;R.shadowMap.needsUpdate=true
  }

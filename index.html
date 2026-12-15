@@ -3065,13 +3065,13 @@ function newHinge(x,z,y,hand,fn,name='Armário',kind='cab',degrees=96){
  const g=at(x,z,0,fn,y,name);
  return control(kind,name,[g],p=>g.rotation.y=-hand*rad*degrees*p)
 }
-function hingePanel(x,z,y,w,h,m,hand=1,handle=true,name='Armário'){
+function hingePanel(x,z,y,w,h,m,hand=1,handle=true,name='Armário',handleCenter=h*.5){
  const d=hand*w/2;
  return newHinge(x-d,z,y,hand,()=>{
   B(d,0,.2,w-.44,1.9,h-.45,m,.37);
   if(handle){
    const xx=hand*(w-4.3),l=Math.min(h*.42,h>110?63:12);
-   B(xx,1.67,(h-l)*.5,1.26,1.65,l,style===1?'metal':h>110?'walnut':'brass',.57)
+   B(xx,1.67,handleCenter-l*.5,1.26,1.65,l,style===1?'metal':h>110?'walnut':'brass',.57)
   }else B(d,1.04,1.2,Math.min(w*.55,22),.86,.84,'satinPull',.28)
  },name,'cab',92)
 }
@@ -3144,9 +3144,44 @@ function closetFit(){
  },0,'Closet · quatro portas'),.51);
  high(at(434.5,376,-90,()=>{
   cupboard(-72,0,210,174,50,69.8,4,'cab','towels',false);
-  cupboard(87.3,0,210,144.55,50,69.8,3,'cab','towels',false)
+  cupboard(87.3,0,210,144.55,50,69.8,3,'cab','towels',false);
+  B(130.1,-4.07,210,58.8,8.12,69.8,'cab')
  },0,'Maleiro sobre a passagem'));
  storage(314,537,180,139,51,279.6,true);
+ // Prolongamento sob o maleiro, voltado para o closet, sem invadir o trilho da suíte.
+ const face=style===1&&!newLook()?'white':'cab';
+ short(at(408.95,537,180,()=>{
+  obstacle(-3.8,25.5,58.4,51,.66);
+  B(-2.675,25.5,1,61.25,45,8,'dark');
+  // A folha abre 90° e recua no vão entre a lateral do módulo e o arremate.
+  B(-30,49.6,8,7.7,2.15,201.7,face,.25);
+  B(-31.85,24.2,8,3.8,48.4,201.7,face);
+  B(-3.95,.95,8,58.55,1.9,201.7,'woodPanel');
+  for(const x of [-21.06,24.4])B(x,25,8,1.78,49.8,201.7,face);
+  for(const y of [8,207.95])B(1.67,25,y,43.67,49.8,1.65,face);
+  const contents=at(1.67,0,0,()=>{
+   for(let i=0;i<5;i++){
+    const y=10+i*39.5;
+    if(i)B(0,25,y-1.72,43.7,48,1.7,'woodPanel');
+    if(i===0||i===4){
+     B(0,26,y,37,39,25,'fabric',1.5);
+     B(0,26,y+24.9,38,40,3,'cotton',.8);
+     B(0,45.69,y+15,11,.8,4,'walnut',.34)
+    }else for(let j=0;j<i+1;j++){
+     B(0,27,y+6.6*j,35-j,36,6.57,['blanket','cotton','cush2','cotton'][(j+i)%4],3)
+    }
+   }
+  },0,'Prateleiras do canto');
+  const q=hingePanel(.03,50,8,50.66,201.6,face,1,true,'Armário de canto',135.75);
+  const panel=q.groups[0];
+  contents.userData.control=q;dynamicParts.add(contents);
+  q.run=p=>{
+   const r=clamp(p/.53,0,1),t=clamp((p-.53)/.47,0,1);
+   panel.rotation.y=-pi/2*r*(2-r);
+   panel.position.z=50-42.6*t*t
+  };
+  q.run(q.p)
+ },0,'Módulo do canto do closet'),.51);
  carpet(315,352,95,188)
 }
 function cutLight(name){
@@ -3246,12 +3281,9 @@ function cookWall(){
   obstacle(0,32,314,64,.59);
   B(0,32,1,309,56,9,'dark');
   at(-124.5,0,0,()=>appliance(0,63,10,61.5,80.7,'Lava-louças'));
-  at(31.5,0,0,()=>cupboard(0,0,10,250.5,64,80.7,5));
-  B(0,32,91,314,65,4,'stone',.8);
+  farmhouseCounter();
   B(0,4,95,314,7,8,'stone',.7);
   for(const [u,w] of [[-150,14],[107,99]])B(u,1,103,w,1.65,49,'tile');
-  bowl(-16,32,95,38,38);bowl(24,32,95,38,38);tap(3,9,95);
-  B(-101,33,95,37,25,2,'oak',.8);vase(-95,33,97,21,'accent');plant(124,28,95,34);
   doubleCabinet(313.7,152,279.6,6)
  },0,'Bancada da cozinha');
  short(at(1186,859,180,()=>{
@@ -3360,6 +3392,203 @@ function coffeeNook(){
  },0,'Cantinho do café'),.455)
 }
 
+// Em cm. Eixos locais da bancada, com z positivo apontando para quem usa a pia.
+const cubaFarm={cx:4,largura:76,fundo:53,altura:23,frente:68,topo:95,espessura:4};
+function sinkFinish(){
+ // O inox recebe reflexos diferentes na frente, na bacia e nas partes torneadas.
+ const env=texture(512,256,(c,w,h)=>{
+  const g=c.createLinearGradient(0,0,0,h);
+  for(const [t,col] of [[0,'#dfdedb'],[.28,'#fffdf9'],[.4,'#b6aeaa'],[.47,'#716963'],[.5,'#48484a'],[.58,'#928982'],[.74,'#ddd4ca'],[1,'#62646a']])g.addColorStop(t,col);
+  c.fillStyle=g;c.fillRect(0,0,w,h);
+  for(const [x,y,b,d,col] of [[10,26,43,165,'#fffbf5'],[67,48,26,117,'#3e4144'],[97,50,54,118,'#fffdfb'],[178,50,15,140,'#504a45'],[211,27,37,164,'#fffcf6'],[258,75,65,111,'#5b5453'],[292,81,7,71,'#effaff'],[373,45,53,170,'#fbfaff'],[432,49,26,135,'#575759'],[477,51,10,160,'#fffaf4']]){
+   c.fillStyle=col;c.fillRect(x,y,b,d)
+  }
+ });
+ env.mapping=T.EquirectangularReflectionMapping;env.wrapS=T.RepeatWrapping;env.wrapT=T.ClampToEdgeWrapping;
+ const finish=(c,r,s,m)=>material(c,{roughness:r,metalness:m,envMap:env,envMapIntensity:s});
+ mats.sinkSat=finish('#ada8a8',.30,.62,.87);
+ const brushed=texture(256,384,(c,w,h)=>{
+  c.fillStyle='#f5f5f5';c.fillRect(0,0,w,h);
+  for(let j=0;j<h;j++){
+   const v=224+15*Math.sin(j*54.871)+9*Math.sin(j*1.594);
+   c.fillStyle='rgb('+[v,v,v].join(',')+')';c.fillRect(0,j,w,1)
+  }
+ });
+ mats.sinkSat.map=brushed;
+ mats.sinkWell=finish('#c8c5c4',.265,.74,.82);
+ mats.sinkTap=finish('#e0dfdc',.172,1.03,.92);
+ mats.sinkSteel=finish('#f4f3ef',.214,1.04,.8);
+ mats.sinkWell.side=T.DoubleSide
+}
+function countertopCut(){
+ const {cx,topo,espessura}=cubaFarm;
+ const geo=geom('pedra com recorte da cuba',()=>{
+  // Peça inteiriça em U. O recorte é ligeiramente menor que o interior da cuba
+  // nos três lados e se alarga só no encontro com o avental de inox.
+  const shape=new T.Shape(),a=35.32,b=18.03,r=1.83,u=38.25;
+  shape.moveTo(-156.82,.32);shape.lineTo(156.82,.32);
+  shape.lineTo(156.82,-64.32);shape.lineTo(cx+u,-64.32);
+  shape.lineTo(cx+u,-62.29);shape.lineTo(cx+a,-62.29);
+  shape.lineTo(cx+a,-b-r);shape.quadraticCurveTo(cx+a,-b,cx+a-r,-b);
+  shape.lineTo(cx-a+r,-b);shape.quadraticCurveTo(cx-a,-b,cx-a,-b-r);
+  shape.lineTo(cx-a,-62.29);shape.lineTo(cx-u,-62.29);
+  shape.lineTo(cx-u,-64.32);shape.lineTo(-156.82,-64.32);shape.closePath();
+  const g=new T.ExtrudeGeometry(shape,{depth:espessura-.36,bevelEnabled:true,bevelThickness:.18,bevelSize:.18,bevelSegments:4,curveSegments:10});
+  g.rotateX(-pi/2);
+  const {position:p,uv,normal:n}=g.attributes;
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+   uv.setXY(i,(Math.abs(n.getX(i))>.6?z:x)/185,(Math.abs(n.getY(i))>.6?z:y)/122)
+  }
+  return g
+ });
+ obj(geo,'stone',0,topo-espessura+.18,0)
+}
+function farmBasin(){
+ const {largura:w,fundo:d,altura:h,frente:f,topo,espessura}=cubaFarm;
+ const back=f-d,lip=topo-espessura,low=topo-h,z0=40;
+ // Abas de fixação *sob* a bancada e frente nivelada no topo, avançada em relação à marcenaria.
+ for(const s of [-1,1])B(s*(w/2-1.1),38.75,lip-.24,2.2,47.5,.225,'sinkSat');
+ B(0,back+1.3,lip-.24,w-4.4,2.6,.225,'sinkSat');
+ B(0,f-2.75,low,w,5.5,h,'sinkSat',.33);
+ const well=geom('bacia inox de embutir',()=>{
+  // Anéis retangulares, com concordâncias arredondadas e fundo inclinado até o cesto.
+  const pos=[],uv=[],index=[],n=12,count=4*(n+1);
+  function section(y,half,depth,r,cz=z0){
+   const start=pos.length/3;
+   for(let j=0;j<4;j++){
+    const x=(j===0||j===3?1:-1)*(half-r),z=(j<2?1:-1)*(depth-r);
+    for(let i=0;i<=n;i++){
+     const a=(j+i/n)*pi*.5;
+     pos.push(x+r*Math.cos(a),y,cz+z+r*Math.sin(a));
+     uv.push((j+i/n)/4,(y-low)/h)
+    }
+   }
+   if(!start)return;
+   for(let i=0;i<count;i++){
+    const a=start+i,b=start+(i+1)%count;
+    index.push(a-count,a,b,b,b-count,a-count)
+   }
+  }
+  section(lip,35.8,22.5,2);
+  section(lip-.28,35.8,22.5,2);
+  section(low+3.25,35.52,22.25,2.15);
+  for(let i=1;i<=9;i++){
+   const t=pi*.5*i/9,v=(1-Math.cos(t))*1.86;
+   section(low+3.25-1.86*Math.sin(t),35.52-v,22.25-v,2.15-v*.72)
+  }
+  section(low+1.31,31,18.5,1.15);
+  section(low+.54,6.15,6.15,6.15);
+  section(low+.4,5.63,5.63,5.63);
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);
+  g.computeVertexNormals();return g
+ });
+ obj(well,'sinkWell',0,0,0);
+ // Válvula inox com cesto removível.
+ C(0,z0,low-.37,5.96,5.25,1.01,'sinkSteel',60);
+ ring(0,z0,low+.62,5.72,.175,'sinkSteel');
+ C(0,z0,low+.64,4.57,4.75,.18,'alum',56);
+ C(0,z0,low+.82,4.24,4.22,.15,'sinkSat',56);
+ for(let i=0;i<20;i++)at(0,z0,18*i,()=>B(0,3.16,low+.958,.42,1.69,.068,'dark',.03));
+ C(0,z0,low+.96,1.16,1.16,.57,'sinkSteel',32);
+ ring(0,z0,low+.96,1.74,.1,'sinkSteel')
+}
+function archMixer(){
+ const {topo:y}=cubaFarm,z=11.43,chrome='sinkTap',edge='sinkSteel';
+ C(0,z,y,3.13,3.26,.49,'dark',48);
+ C(0,z,y+.27,3.04,3.32,.72,edge,48);
+ C(0,z,y+.99,2.07,2.94,11.14,chrome,48);
+ ring(0,z,y+12.13,1.98,.105,'alum');
+ C(0,z,y+12.2,1.58,2.07,2.4,chrome,48);
+ const arc=geom('arco misturador inox',()=>{
+  const pts=[[0,14.58],[0,21.25],[.62,28.6],[2.91,34.42],[6.97,37.85],[11.52,38.66],[16.7,37.6],[20.93,34.11],[23.02,29.63]];
+  const curve=new T.CatmullRomCurve3(pts.map(([d,h])=>new V(0,h,d)));
+  return new T.TubeGeometry(curve,67,1.57,28,false)
+ });
+ obj(arc,chrome,0,y,z);
+ const base=[0,y+29.7,z+22.98],tip=[0,y+24.18,z+24.43];
+ rod(base,tip,2.14,chrome,44,1.57);
+ rod(tip,[0,y+23.92,z+24.5],2.03,edge,44,2.13);
+ rod([0,y+23.94,z+24.5],[0,y+23.78,z+24.54],1.63,'dark',40);
+ // Misturador lateral com alavanca fina.
+ rod([0,y+8,z],[3.98,y+8,z],2.14,chrome,42,2.38);
+ rod([3.98,y+8,z],[4.32,y+8,z],1.89,'alum',32);
+ rod([4.32,y+8,z],[5.47,y+8,z],2.17,edge,44,2.22);
+ rod([5.47,y+8,z],[5.64,y+8,z],1.98,chrome,44,2.17);
+ rod([4.9,y+9.5,z],[5.22,y+16.82,z+1.31],.54,chrome,22,.66);
+ ball(5.22,z+1.31,y+16.82,1.1,1.1,1.1,chrome)
+}
+function sinkUnit(){
+ // Travessas laterais e portas mais baixas deixam o fundo da cuba livre.
+ at(-67.875,0,0,()=>cupboard(0,0,10,51.75,64,80.7,1));
+ at(103.375,0,0,()=>cupboard(0,0,10,106.75,64,80.7,2));
+ const {cx,largura:w,frente:f,topo:y,altura:h}=cubaFarm;
+ at(cx,0,0,()=>{
+  B(0,1,10,92,2,80.7,'woodPanel');
+  B(0,31,10,92,62,1.86,'cab');
+  B(0,62.97,69.65,91.5,1.91,1.92,'cab',.23);
+  for(const s of [-1,1]){
+   B(s*45,31,11.86,1.92,62,78.9,'cab');
+   B(s*42,39,71.62,7.62,49.9,19.17,'cab',.24);
+   B(s*36.19,39,69.8,11.3,47.4,2.14,'woodPanel',.17);
+   hingePanel(s*23,63,10,45.94,59.39,'cab',-s,true,'Gabinete da pia',40.3)
+  }
+  // Sifão e cesto de limpeza visíveis apenas com o gabinete aberto.
+  const outlet=y-h;
+  C(0,40,outlet-6,5.3,3.12,5.65,'metal',32);
+  C(0,40,40,2.26,2.26,outlet-45,'white');
+  C(0,40,34,4.65,4.31,13,'white',32);
+  for(const t of [35.18,45,48,63.8])C(0,40,t,t<46?4.74:3.1,t<46?4.74:3.1,1.3,t<46?'metal':'white');
+  rod([0,41.18,40],[0,41.18,2],2.34,'white',28);
+  rod([0,41.18,1.93],[0,41.18,3.8],5.06,'metal',28);
+  B(-26,35,11.86,27,34,13,'accent',1.25);
+  for(let j=-1;j<=1;j++){
+   C(-26+j*7.85,40,24,3.47,3.66,7+j*2,'paper');
+   C(-26+j*7.85,40,31+j*2,1.56,3.47,3,'paper');
+   C(-26+j*7.85,40,34+j*2,1.64,1.64,2.31,j===0?'accent':'brass')
+  }
+  for(let i=0;i<4;i++)B(26,36,11.86+4.17*i,28,32,4.16,i%2?'cotton':'fabric',1.84);
+  farmBasin();archMixer()
+ },0,'Cuba de fazenda · inox');
+ obstacle(cx,(64+f)/2,w,f-64,0)
+}
+function sinkStyling(){
+ // Utensílios de madeira e louça junto à janela, fora do recorte.
+ at(-64.5,19,0,()=>{
+  C(0,0,0,5.27,4.82,13.98,'paper',40);
+  ring(0,0,14,5.01,.32,'paper');C(0,0,13.99,4.75,4.75,.08,'walnut',36);
+  for(let [x,z,tilt,h,turn,slot] of [[-2,-1,.33,16,.71,1],[.5,-2,-.065,16,-.58,0],[2,1,-.31,16.34,.17,1],[-.6,2,.12,13,.74,0]]){
+   const o=at(x,z,turn*180/pi,()=>{
+    C(0,0,-4,.68,.81,h+2,'oak',20);
+    if(slot){
+     B(0,0,h-3.6,5.84,.93,8.36,'oak',.46);
+     for(let t of [-1.37,0,1.37])B(t,.466,h-.64,.5,.07,4.32,'honey',.03)
+    }else ball(0,0,h,5.33,1.64,8.76,'oak',22)
+   },14);
+   o.rotation.z=tilt
+  }
+ },95);
+ const glazes=['#d09a50','#494643','#6c9387','#fffbed'].map(c=>material(c,{roughness:.3}));
+ const plate=geom('prato baixo vitrificado',()=>new T.LatheGeometry([[0,.06],[6.4,.06],[7,.12],[8.25,.52],[10.65,1.47],[11.05,1.9],[11.02,2.11],[10.73,2.18],[8.32,1.22],[6.5,.89],[0,.86]].map(([x,y])=>new T.Vector2(x,y)),48));
+ for(let i=0;i<4;i++)obj(plate,glazes[i],-84+.23*Math.sin(i*2),95+i*1.31,38-i*.33);
+ at(74,33,-8,()=>{
+  B(0,0,0,40,27,2.21,'honey',.86);
+  for(const s of [-1,1]){
+   B(0,s*11.97,2.19,35.88,.35,.05,'walnut');
+   B(s*18.41,0,2.19,.35,23,.05,'walnut');
+   for(let k of [-1,1])B(s*18.16,k*11.72,2.19,.35,.87,.05,'walnut').rotation.y=s*k*pi/4
+  }
+ },95);
+ plant(124,28,95,34)
+}
+function farmhouseCounter(){
+ sinkFinish();
+ countertopCut();
+ sinkUnit();
+ sinkStyling()
+}
+
 const flooring=[
  ['Do estilo','Original',null],
  ['Cinza urbano','90 × 90 cm','#C4C3BF','tile',90],
@@ -3443,12 +3672,14 @@ const detailsList={
  'forro':['Forro amadeirado',2,641,812,124,710,.265],
  'cafe':['Cantinho do café',1,868,777,789,581,-.136],
  'ilha':['Ilha e coifa',1,827,740,1012,655,-.06],
+ 'cuba':['Cuba da cozinha',1,942,722,992,820,-.52],
  'loucas':['Lava-louças',1,1055,722,1119,803,-.885],
  'torre':['Torre quente',1,1262,501,1118,820,-.111],
  'gourmet':['Fogão externo',2,510,793,571,583,-.125],
  'quarto':['Janela do quarto 01',11,1983,298,2240,212,-.109],
  'closet':['Entrada do closet',4,725,440,452,397,-.073],
  'armario':['Armários do closet',5,237,456,415,343,-.09],
+ 'canto':['Canto do closet',5,286,333,394,483,-.226],
  'garagem':['BYD Dolphin e T-Cross',12,2595,742,2100,736,-.17],
  'piso':['Piso da sala',0,1284,541,1511,693,-.54]
 };
@@ -3457,11 +3688,11 @@ function gotoSpot(id){
  if(i===12)showCars=true;
  if(i!==12)showDecor=true;
  visit(i);focusKey=id;[px,pz]=freeAt(x,z);
- heading=Math.atan2(a-px,pz-b);pitch=tilt;zoom=aspect<1.1?.84:({cafe:.88,armario:.83,garagem:1.25,loucas:.87,forro:.925})[id]||1;
+ heading=Math.atan2(a-px,pz-b);pitch=tilt;zoom=aspect<1.1?.84:({cafe:.88,armario:.83,canto:1.01,cuba:1.47,garagem:1.25,loucas:.87,forro:.925})[id]||1;
  if(id==='closet'){
   const d=doors.find(q=>q.name==='Closet');d.target=d.p=0;d.step(0);doorOpen=false;R.shadowMap.needsUpdate=true
  }
- if(id==='armario'){
+ if(id==='armario'||id==='canto'){
   const d=doors.find(q=>q.name==='Closet');d.target=d.p=1;d.step(1);doorOpen=doors.every(q=>q.target);R.shadowMap.needsUpdate=true
  }
  ui();closePanels();dirty=true

@@ -1484,8 +1484,7 @@ function kitchen(){
  B(1194,702,1,49,5,75,'oak',.75);B(1194,605,1,47,4,75,'oak',.66);
  if(style===0)for(let j=0;j<29;j++)B(948+j*7.5,603,4,3,3.5,71,'walnut',.5);
  obstacle(1079,583,280,44,.46);obstacle(1194,656,48,98,.47);
- baseCab(564,558,0,310,60,94,6);
- bowl(494,588,94,63,53);at(494,561,0,()=>tap(0,0,96));
+ gourmetSink();
  smartCooktop(624,588,94,90,45,true);
  at(364,558,0,()=>{
   obstacle(0,40,90,80,.75);
@@ -3843,6 +3842,11 @@ function countertopCut(){
   shape.lineTo(cx-a+r,-b);shape.quadraticCurveTo(cx-a,-b,cx-a,-b-r);
   shape.lineTo(cx-a,-62.29);shape.lineTo(cx-u,-62.29);
   shape.lineTo(cx-u,-64.32);shape.lineTo(-156.82,-64.32);shape.closePath();
+  return slabGeometry(shape,espessura)
+ });
+ obj(geo,'stone',0,topo-espessura+.18,0)
+}
+function slabGeometry(shape,espessura){
   const g=new T.ExtrudeGeometry(shape,{depth:espessura-.36,bevelEnabled:true,bevelThickness:.18,bevelSize:.18,bevelSegments:4,curveSegments:10});
   g.rotateX(-pi/2);
   const {position:p,uv,normal:n}=g.attributes;
@@ -3851,8 +3855,6 @@ function countertopCut(){
    uv.setXY(i,(Math.abs(n.getX(i))>.6?z:x)/185,(Math.abs(n.getY(i))>.6?z:y)/122)
   }
   return g
- });
- obj(geo,'stone',0,topo-espessura+.18,0)
 }
 function farmBasin(){
  const {largura:w,fundo:d,altura:h,frente:f,topo,espessura}=cubaFarm;
@@ -3861,7 +3863,10 @@ function farmBasin(){
  for(const s of [-1,1])B(s*(w/2-1.1),38.75,lip-.24,2.2,47.5,.225,'sinkSat');
  B(0,back+1.3,lip-.24,w-4.4,2.6,.225,'sinkSat');
  B(0,f-2.75,low,w,5.5,h,'sinkSat',.33);
- const well=geom('bacia inox de embutir',()=>{
+ pressedBasin('bacia de fazenda',lip,low,z0,35.8,22.5,2,1.86,z0)
+}
+function pressedBasin(key,lip,low,z0,half,span,radius,fillet,outlet,finish='sinkWell'){
+ const well=geom(key,()=>{
   // Anéis retangulares, com concordâncias arredondadas e fundo inclinado até o cesto.
   const pos=[],uv=[],index=[],n=12,count=4*(n+1);
   function section(y,half,depth,r,cz=z0){
@@ -3871,7 +3876,7 @@ function farmBasin(){
     for(let i=0;i<=n;i++){
      const a=(j+i/n)*pi*.5;
      pos.push(x+r*Math.cos(a),y,cz+z+r*Math.sin(a));
-     uv.push((j+i/n)/4,(y-low)/h)
+     uv.push((j+i/n)/4,(y-low)/(lip-low))
     }
    }
    if(!start)return;
@@ -3880,21 +3885,25 @@ function farmBasin(){
     index.push(a-count,a,b,b,b-count,a-count)
    }
   }
-  section(lip,35.8,22.5,2);
-  section(lip-.28,35.8,22.5,2);
-  section(low+3.25,35.52,22.25,2.15);
+  section(lip,half,span,radius);
+  section(lip-.28,half,span,radius);
+  const side=half-.28,reach=span-.25,r=radius+.15;
+  section(low+1.39+fillet,side,reach,r);
   for(let i=1;i<=9;i++){
-   const t=pi*.5*i/9,v=(1-Math.cos(t))*1.86;
-   section(low+3.25-1.86*Math.sin(t),35.52-v,22.25-v,2.15-v*.72)
+   const t=pi*.5*i/9,v=(1-Math.cos(t))*fillet;
+   section(low+1.39+fillet-fillet*Math.sin(t),side-v,reach-v,r-v*.72)
   }
-  section(low+1.31,31,18.5,1.15);
-  section(low+.54,6.15,6.15,6.15);
-  section(low+.4,5.63,5.63,5.63);
+  section(low+1.31,half-4.8,span-4,Math.max(1.15,r-fillet*.72));
+  section(low+.54,6.15,6.15,6.15,outlet);
+  section(low+.4,5.63,5.63,5.63,outlet);
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);
   g.computeVertexNormals();return g
  });
- obj(well,'sinkWell',0,0,0);
+ obj(well,finish,0,0,0);
+ drainBasket(outlet,low)
+}
+function drainBasket(z0,low){
  // Válvula inox com cesto removível.
  C(0,z0,low-.37,5.96,5.25,1.01,'sinkSteel',60);
  ring(0,z0,low+.62,5.72,.175,'sinkSteel');
@@ -3904,8 +3913,8 @@ function farmBasin(){
  C(0,z0,low+.96,1.16,1.16,.57,'sinkSteel',32);
  ring(0,z0,low+.96,1.74,.1,'sinkSteel')
 }
-function archMixer(){
- const {topo:y}=cubaFarm,z=11.43,chrome='sinkTap',edge='sinkSteel';
+function archMixer(y=cubaFarm.topo,z=11.43){
+ const chrome='sinkTap',edge='sinkSteel';
  C(0,z,y,3.13,3.26,.49,'dark',48);
  C(0,z,y+.27,3.04,3.32,.72,edge,48);
  C(0,z,y+.99,2.07,2.94,11.14,chrome,48);
@@ -3945,13 +3954,7 @@ function sinkUnit(){
    hingePanel(s*23,63,10,45.94,59.39,'cab',-s,true,'Gabinete da pia',40.3)
   }
   // Sifão e cesto de limpeza visíveis apenas com o gabinete aberto.
-  const outlet=y-h;
-  C(0,40,outlet-6,5.3,3.12,5.65,'metal',32);
-  C(0,40,40,2.26,2.26,outlet-45,'white');
-  C(0,40,34,4.65,4.31,13,'white',32);
-  for(const t of [35.18,45,48,63.8])C(0,40,t,t<46?4.74:3.1,t<46?4.74:3.1,1.3,t<46?'metal':'white');
-  rod([0,41.18,40],[0,41.18,2],2.34,'white',28);
-  rod([0,41.18,1.93],[0,41.18,3.8],5.06,'metal',28);
+  sinkTrap(40,y-h);
   B(-26,35,11.86,27,34,13,'accent',1.25);
   for(let j=-1;j<=1;j++){
    C(-26+j*7.85,40,24,3.47,3.66,7+j*2,'paper');
@@ -3962,6 +3965,14 @@ function sinkUnit(){
   farmBasin();archMixer()
  },0,'Cuba de fazenda · inox');
  obstacle(cx,(64+f)/2,w,f-64,0)
+}
+function sinkTrap(z,outlet){
+ C(0,z,outlet-6,5.3,3.12,5.65,'metal',32);
+ C(0,z,40,2.26,2.26,outlet-45,'white');
+ C(0,z,34,4.65,4.31,13,'white',32);
+ for(const t of [35.18,45,48,outlet-8.2])C(0,z,t,t<46?4.74:3.1,t<46?4.74:3.1,1.3,t<46?'metal':'white');
+ rod([0,41.18,z],[0,41.18,2],2.34,'white',28);
+ rod([0,41.18,1.93],[0,41.18,3.8],5.06,'metal',28);
 }
 function sinkStyling(){
  // Utensílios de madeira e louça junto à janela, fora do recorte.
@@ -3991,6 +4002,68 @@ function sinkStyling(){
   }
  },95);
  plant(124,28,95,34)
+}
+// Recorte, flange e bojo da churrasqueira usam o mesmo centro em planta.
+function gourmetSink(){
+ const surfaceY=94,under=90,center=32,drain=29.8,low=under-23-.54;
+ const a=29.6,b=22.1,r=4.15;
+ function contour(p,h,v,r){
+  const u=h-r,t=v-r;
+  p.moveTo(u,-v);
+  p.absarc(u,-t,r,-pi/2,0);p.lineTo(h,t);
+  p.absarc(u,t,r,0,pi/2);p.lineTo(-u,v);
+  p.absarc(-u,t,r,pi/2,pi);p.lineTo(-h,-t);
+  p.absarc(-u,-t,r,pi,1.5*pi);p.closePath();
+  return p
+ }
+ function band(id,top,h,margin,m){
+  const geometry=geom(id,()=>{
+   const frame=contour(new T.Shape(),a+margin,b+margin,r+margin);
+   frame.holes.push(contour(new T.Path(),a,b,r));
+   return new T.ExtrudeGeometry(frame,{depth:h,bevelEnabled:false,curveSegments:12}).rotateX(-pi/2)
+  });
+  obj(geometry,m,0,top-h,center)
+ }
+ at(494,558,0,()=>{
+  const stone=geom('bancada gourmet recortada',()=>{
+   // Peça única. A pedra avança sobre a boca da cuba em todo o perímetro.
+   const shape=new T.Shape(),l=-84.97,u=224.97,t=center+.32,v=center-60.32;
+   shape.moveTo(l,t);shape.lineTo(u,t);shape.lineTo(u,v);shape.lineTo(l,v);shape.closePath();
+   shape.holes.push(contour(new T.Path(),a-.73,b-.73,r-.73));
+   return slabGeometry(shape,4)
+  });
+  obj(stone,'stone',0,under+.18,center);
+  band('junção contínua sob a pedra',under,.09,1.77,'reflect');
+  band('flange inox inferior',under-.09,.24,1.9,'sinkSat');
+  const shade=texture(16,256,(c,w,h)=>{
+   const g=c.createLinearGradient(0,0,0,h);
+   for(const [p,color] of [[0,'#808080'],[.048,'#c6c6c6'],[.15,'#f8f8f8'],[.68,'#eee'],[.88,'#d1d1d1'],[.978,'#eeeeee'],[1,'#fafafa']])g.addColorStop(p,color);
+   c.fillStyle=g;c.fillRect(0,0,w,h)
+  });
+  shade.wrapT=T.ClampToEdgeWrapping;
+  mats.gourmetInox=material('#d1d1d0',{metalness:.79,roughness:.253,envMap:mats.sinkWell.envMap,envMapIntensity:.79,map:shade,side:T.DoubleSide});
+  pressedBasin('cuba profunda da churrasqueira',under-.10,low,center,a,b,r,3.08,drain,'gourmetInox');
+  archMixer(surfaceY,5.35);
+  // Rodapé e frentes mantêm a altura anterior. Somente o módulo da pia é livre por dentro.
+  obstacle(70,30,310,60,.69);B(70,30,1,304,52,9,'dark');
+  cupboard(-64.8,0,10,39.6,60,79.8,1);
+  cupboard(134.8,0,10,179.6,60,79.8,3);
+  B(0,1,10,90,2,79.8,'woodPanel');
+  B(0,29,10,90,58,1.82,'cab');
+  for(let s of [-1,1]){
+   B(s*44.08,29,11.82,1.8,58,77.97,'cab');
+   B(s*37.3,29,87.8,11,58,2,'woodPanel');
+   hingePanel(s*22.5,59,10,44.96,79.7,'cab',-s,true,'Gabinete gourmet');
+  }
+  sinkTrap(drain,low);
+  for(let i=0;i<3;i++)B(-26,33,11.82+i*5.8,26-i,32,5.75,i===1?'cotton':'fabric',2.3);
+  B(25,37,11.82,27,26,13,'woodPanel',.65);
+  for(let s of [-1,1]){
+   C(25+6*s,38,24.8,4.1,4.25,9+s*2,s===1?'accent':'paper');
+   C(25+6*s,38,33.8+s*2,1.71,4.1,4,s===1?'accent':'paper');
+   C(25+6*s,38,37.8+s*2,1.92,1.89,2,'metal')
+  }
+ },0,'Pia da área gourmet')
 }
 function farmhouseCounter(){
  sinkFinish();
@@ -4085,6 +4158,7 @@ const detailsList={
  'cuba':['Cuba da cozinha',1,942,722,992,820,-.52],
  'loucas':['Lava-louças',1,1055,722,1119,803,-.885],
  'torre':['Torre quente',1,1262,501,1118,820,-.111],
+ 'pia-gourmet':['Pia da área gourmet',2,514,644,493,589,-.723],
  'gourmet':['Fogão externo',2,510,793,571,583,-.125],
  'quarto':['Janela do quarto 01',11,1983,298,2240,212,-.109],
  'closet':['Entrada do closet',4,725,440,452,397,-.073],
@@ -4098,7 +4172,7 @@ function gotoSpot(id){
  if(i===12)showCars=true;
  if(i!==12)showDecor=true;
  visit(i);focusKey=id;[px,pz]=freeAt(x,z);
- heading=Math.atan2(a-px,pz-b);pitch=tilt;zoom=aspect<1.1?.84:({cafe:.88,armario:.83,canto:1.01,cuba:1.47,garagem:1.25,loucas:.87,forro:.925})[id]||1;
+ heading=Math.atan2(a-px,pz-b);pitch=tilt;zoom=aspect<1.1?.84:({cafe:.88,armario:.83,canto:1.01,cuba:1.47,'pia-gourmet':1.17,garagem:1.25,loucas:.87,forro:.925})[id]||1;
  if(id==='closet'){
   const d=doors.find(q=>q.name==='Closet');d.target=d.p=0;d.step(0);doorOpen=false;R.shadowMap.needsUpdate=true
  }

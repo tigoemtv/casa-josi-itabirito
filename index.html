@@ -511,10 +511,21 @@ footer{min-height:87px;border-top:1px solid var(--line);gap:8px;justify-content:
  #layoutChoices{display:flex;gap:4px}#layoutChoices button{flex:1;padding:2px;justify-content:center}
  #layoutChoices canvas{width:100%;max-width:41px}
  #entryTones{grid-template-columns:repeat(4,1fr);gap:2px;margin:2px 0}
- #entryTones button{padding:2px;gap:2px;font-size:9px}#entryTones i{height:12px}
+ #entryTones button{padding:1px;gap:1px;font-size:9px;min-height:24px}#entryTones i{height:10px}
  #entryTones [aria-pressed=true] i:after{width:12px;line-height:12px;margin:0}
  #entryCustom{padding:0;gap:1px;font-size:10px}
  #entryReset{position:absolute;bottom:5px;right:6px;width:auto;gap:2px;font-size:9px;min-height:28px;padding:2px}
+}
+@media(max-width:719px) and (min-height:470px),(max-width:520px),(min-width:521px) and (max-height:459px){
+ #entryPanel:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;max-height:calc(100% - 12px)}
+ #entryPanel .compareViews,#entryTones{grid-column:1/-1}
+ #entryReset{position:static;margin:0}
+}
+@media(max-width:520px) and (max-height:639px){
+ #layoutPanel{max-height:calc(100% - 12px)}
+ #entryTones button{min-height:29px;padding:2px;font-size:10px}
+ #layoutChoices canvas{max-width:34px}
+ #layoutNav{margin-top:0}#layoutText{display:none}
 }
 
 </style>
